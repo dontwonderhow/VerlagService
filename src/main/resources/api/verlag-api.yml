@@ -1,0 +1,145 @@
+openapi: 3.0.4
+info:
+  title: verlag-api
+  description: Gibt Verläge, Bücher und Autoren zurück
+  version: 0.0.0
+
+servers:
+  - url: http://localhost:8080/v1
+    description: local server
+
+paths:
+  /verlaege:
+    get:
+      summary: gibt Liste von Verlägen zurück
+      description: gibt Liste von Verlägen zurück
+      tags:
+        - verlag
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VerlagResponse'
+        '500':
+          description: 'Internal Server Error'
+  /verlaege/{id}:
+    get:
+      summary: gibt Liste von Verlägen zurück
+      description: gibt Liste von Verlägen zurück
+      tags:
+        - verlag
+      parameters:
+        - name: id
+          in: path
+          description: VerlagsId
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                items:
+                  $ref: '#/components/schemas/VerlagResponse'
+        '500':
+          description: 'Internal Server Error'
+  /buecher:
+    get:
+      summary: gibt Liste von Büchern zurück
+      description: gibt Liste von Büchern zurück
+      tags:
+        - verlag
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BuchResponse'
+        '500':
+          description: 'Internal Server Error'
+
+  /autoren:
+    get:
+      summary: gibt Liste von Autoren zurück
+      description: gibt Liste von Autoren zurück
+      tags:
+        - verlag
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AutorResponse'
+        '500':
+          description: 'Internal Server Error'
+
+components:
+  schemas:
+    VerlagResponse:
+      type: object
+      properties:
+        verlagId:
+          type: integer
+          example: 1
+        VerlagName:
+          type: string
+          example: "Beispielverlag"
+        buecher:
+          type: array
+          items:
+            $ref: '#/components/schemas/BuchResponse'
+    BuchResponse:
+      type: object
+      properties:
+        buchId:
+          type: integer
+          example: 1
+        Titel:
+          type: string
+          example: "Beispielbuch"
+        Preis:
+          type: number
+          example: 10,0
+        ISBN:
+          type: integer
+          format: int64
+          example: 12345678901
+        verlagID:
+          type: integer
+          example: 1
+        autor:
+          type: object
+          $ref: '#/components/schemas/AutorResponse'
+    AutorResponse:
+      type: object
+      properties:
+        autorID:
+          type: integer
+          example: 1
+        Vorname:
+          type: string
+          example: "Vorname"
+        Name:
+          type: string
+          example: "Nachname"
+        buchID:
+          type: integer
+          example: 1
+
+
+
+

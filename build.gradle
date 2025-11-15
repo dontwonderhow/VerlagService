@@ -1,0 +1,97 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.7'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.openapi.generator' version "7.17.0"
+
+}
+
+group = 'hdi.verlagservice'
+version = '0.0.1-SNAPSHOT'
+description = 'VerlagService'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir( "$buildDir/generated/src/main/java")
+        }
+    }
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.14'
+    implementation 'org.openapitools:jackson-databind-nullable:0.2.8'
+    implementation 'com.opencsv:opencsv:5.12.0'
+    implementation 'org.mapstruct:mapstruct:1.6.3'
+    compileOnly 'org.projectlombok:lombok'
+    compileOnly 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+    annotationProcessor 'org.projectlombok:lombok'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+
+    //Test dependencies
+    testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+def apipath = "$rootDir/src/main/resources/api/verlag-api.yml"
+
+openApiGenerate {
+    generatorName = "spring"
+    inputSpec = apipath
+    outputDir = "$buildDir/generated"
+    apiPackage = "hdi.verlagservice.adapters.in"
+    modelPackage = "hdi.verlagservice.adapters.in.model"
+    invokerPackage = "hdi.verlagservice.adapters.in.invoker"
+    configOptions = [
+            "interfaceOnly"  : "true",
+            "useTags" : "true",
+            "dateLibrary" : "java8",
+            "useJakartaEe" : "true",
+            "skipDefaultInterface": "true"
+    ]
+}
+
+compileJava.dependsOn tasks.openApiGenerate
+
+sourceSets {
+    integrationTest {
+        java.srcDir file("src/integrationTest/java")
+        resources.srcDir file("src/integrationTest/resources")
+        compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+}
+
+
+tasks.register('integrationTests', Test){
+    testClassesDirs = sourceSets.integrationTest.output.classesDirs
+    classpath = sourceSets.integrationTest.runtimeClasspath
+    group = "verification"
+    useJUnitPlatform()
+}
+//
+//tasks.named("test") {
+//    dependsOn(tasks.named("integrationTest"))
+//}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
